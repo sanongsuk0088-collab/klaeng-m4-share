@@ -12,6 +12,7 @@ export default function UploadPage() {
   const [subject, setSubject] = useState("");
   const [description, setDescription] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [error, setError] = useState("");
 
   const [loading, setLoading] = useState(false);
 
@@ -53,10 +54,12 @@ export default function UploadPage() {
     }
 
 
-    if(file.size > 10 * 1024 * 1024){
-      alert("ไฟล์ต้องมีขนาดไม่เกิน 10MB");
-      return;
-    }
+    const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
+
+    if (file.size > MAX_FILE_SIZE) {
+     setError("ไฟล์มีขนาดใหญ่เกินไป (สูงสุด 50 MB)");
+    return;
+}
 
 
     setLoading(true);

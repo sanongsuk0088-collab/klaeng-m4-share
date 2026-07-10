@@ -3,11 +3,25 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import PostCard from "@/components/PostCard";
+import Link from "next/link";
 
 export default function HomePage() {
+  const [user, setUser] = useState<any>(null);
   const [posts, setPosts] = useState<any[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+  checkUser();
+}, []);
+
+async function checkUser() {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  setUser(user);
+}
 
 
   useEffect(() => {
@@ -163,16 +177,99 @@ export default function HomePage() {
             "
           >
 
-            {
-              filteredPosts.map((post) => (
+            {posts.length === 0 ? (
+  <div className="
+    rounded-3xl
+    bg-white/70
+    backdrop-blur-xl
+    border
+    border-pink-200
+    p-8
+    text-center
+    shadow-lg
+  ">
 
-                <PostCard
-                  key={post.id}
-                  post={post}
-                />
+    <div className="text-5xl mb-4">
+      📚
+    </div>
 
-              ))
-            }
+    <h2 className="
+      text-xl
+      sm:text-2xl
+      font-bold
+      text-purple-700
+    ">
+      ตอนนี้ยังไม่มีสรุปบทเรียน
+    </h2>
+
+    <p className="
+      mt-2
+      text-gray-600
+    ">
+      มาเป็นคนแรกที่แชร์สรุปของคุณกันนะ ✨
+    </p>
+
+
+    {!user && (
+      <div className="
+        mt-6
+        flex
+        flex-col
+        sm:flex-row
+        justify-center
+        gap-3
+      ">
+
+        <Link
+          href="/register"
+          className="
+            rounded-full
+            bg-gradient-to-r
+            from-pink-400
+            to-purple-400
+            px-6
+            py-3
+            text-white
+            font-bold
+          "
+        >
+          🎀 สมัครสมาชิก
+        </Link>
+
+
+        <Link
+          href="/login"
+          className="
+            rounded-full
+            border
+            border-purple-300
+            px-6
+            py-3
+            text-purple-700
+            font-bold
+            bg-white
+          "
+        >
+          🔑 เข้าสู่ระบบ
+        </Link>
+
+      </div>
+    )}
+
+  </div>
+
+) : (
+
+  <div className="grid gap-5">
+    {posts.map((post) => (
+      <PostCard
+        key={post.id}
+        post={post}
+      />
+    ))}
+  </div>
+
+)}
 
 
           </div>
